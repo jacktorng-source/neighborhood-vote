@@ -161,7 +161,7 @@
       button:hover:not(:disabled) { filter: brightness(1.07); }
       button:active:not(:disabled) { transform: scale(0.98); }
       button:disabled { opacity: 0.5; cursor: not-allowed; }
-      .form-note { margin: 12px 0 0; color: var(--muted); font-size: 0.9rem; }
+      .blocked-note { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-weight: 600; } .blocked-note[hidden] { display: none; } .form-note { margin: 12px 0 0; color: var(--muted); font-size: 0.9rem; }
       .status {
         display: none;
         margin-top: 14px;
@@ -357,7 +357,7 @@
       <section class="card" aria-labelledby="voteHeading">
         <h2 id="voteHeading">填寫你的鄰里</h2>
         <p class="sub">掃描 QR Code 進來的朋友，在這裡填一次就好。</p>
-        <form id="voteForm" novalidate>
+        <p class="blocked-note" id="blockedNote" hidden></p><form id="voteForm" novalidate>
           <label class="field-label" for="neighborhoodInput">你所在的鄰里</label>
           <div class="form-row">
             <input
@@ -410,7 +410,7 @@
           form: document.getElementById("voteForm"),
           input: document.getElementById("neighborhoodInput"),
           submit: document.getElementById("submitBtn"),
-          status: document.getElementById("statusBox"),
+          status: document.getElementById("statusBox"), blocked: document.getElementById("blockedNote"),
           top3: document.getElementById("top3Box"),
           chart: document.getElementById("chartBox"),
           ranking: document.getElementById("rankingList"),
@@ -419,7 +419,7 @@
 
         var state = {
           settings: null,
-          ranking: [],
+          ranking: [], blocked: [],
           submitting: false
         };
 
@@ -619,13 +619,13 @@
           els.total.textContent = "共 " + ranking.length + " 個鄰里、" + total + " 票";
         }
 
-        function renderAll(data) {
+        function renderBlocked(list) { var names = []; (Array.isArray(list) ? list : []).forEach(function (item) { var name = ""; if (typeof item === "string") { name = item; } else if (item && typeof item === "object") { name = item.name || item.neighborhood || item.label || item.title || item.value || ""; } name = String(name).trim(); if (name && names.indexOf(name) === -1) { names.push(name); } }); if (!names.length) { els.blocked.hidden = true; els.blocked.textContent = ""; return; } els.blocked.textContent = "本期不能填寫（前三期已入選前三名）：" + names.join("、"); els.blocked.hidden = false; } function renderAll(data) {
           if (data && data.settings) renderSettings(data.settings);
           var ranking = normalizeRanking(data && data.ranking);
           state.ranking = ranking;
           renderTop3(ranking);
           renderChart(ranking);
-          renderRankingList(ranking);
+          renderRankingList(ranking); var blockedList = data && Array.isArray(data.blocked) ? data.blocked : (data && data.settings && Array.isArray(data.settings.blocked) ? data.settings.blocked : null); if (blockedList) { state.blocked = blockedList; } renderBlocked(state.blocked);
         }
 
         function renderLoadError() {
@@ -704,7 +704,7 @@
               if (data && data.ok) {
                 storageSet("neighborhoodVoted", "1");
                 if (Array.isArray(data.ranking)) {
-                  renderAll({ settings: state.settings, ranking: data.ranking });
+                  renderAll({ settings: state.settings, ranking: data.ranking, blocked: data.blocked });
                 } else {
                   loadData();
                 }
@@ -719,7 +719,7 @@
                   showStatus("err", message);
                 }
                 if (data && Array.isArray(data.ranking)) {
-                  renderAll({ settings: state.settings, ranking: data.ranking });
+                  renderAll({ settings: state.settings, ranking: data.ranking, blocked: data.blocked });
                 }
               }
             })
