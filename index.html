@@ -1,741 +1,189 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
-    <link rel="icon" href="data:," />
-    <title>鄰里優惠票選</title>
-    <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #e9f2ee;
-        --card: #ffffff;
-        --ink: #17352a;
-        --muted: #5c7268;
-        --line: #d7e4dd;
-        --brand: #0e6b4a;
-        --brand-dark: #0a5238;
-        --brand-soft: #e2f0e8;
-        --accent: #e8762d;
-        --danger: #b3261e;
-        --danger-soft: #fbe9e7;
-        --gold: #c9920e;
-        --silver: #7d8a94;
-        --bronze: #b06a35;
-        --grid-line: rgba(23, 53, 42, 0.08);
-        --shadow: 0 10px 30px rgba(14, 80, 56, 0.12);
-        --chart-h: 150px;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0d1713;
-          --card: #16241d;
-          --ink: #e6f2ec;
-          --muted: #9db8ab;
-          --line: #2a3d33;
-          --brand: #2fae7d;
-          --brand-dark: #238763;
-          --brand-soft: #1c3328;
-          --accent: #f08a45;
-          --danger: #f2b8b5;
-          --danger-soft: #3a1f1d;
-          --grid-line: rgba(230, 242, 236, 0.09);
-          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-        }
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        background: var(--bg);
-        color: var(--ink);
-        font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC",
-          "Microsoft JhengHei", "Segoe UI", sans-serif;
-        line-height: 1.55;
-        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
-      }
-      .wrap {
-        max-width: 640px;
-        margin: 0 auto;
-        padding: 20px 16px 40px;
-      }
-      @media (min-width: 820px) {
-        :root { --chart-h: 230px; }
-        .wrap { max-width: 960px; padding: 36px 28px 56px; }
-      }
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>鄰里優惠票選</title>
+<style>
+:root{color-scheme:light dark;--bg:#e9f2ee;--card:#fff;--ink:#17352a;--muted:#5c7268;--line:#d7e4dd;--brand:#0e6b4a;--brand-dark:#0a5238;--brand-soft:#e2f0e8;--accent:#e8762d;--danger:#b3261e;--danger-soft:#fbe9e7;--gold:#c9920e;--silver:#7d8a94;--grid:rgba(23,53,42,.08);--shadow:0 10px 30px rgba(14,80,56,.12);--chart-h:150px}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1713;--card:#16241d;--ink:#e6f2ec;--muted:#9db8ab;--line:#2a3d33;--brand:#2fae7d;--brand-dark:#238763;--brand-soft:#1c3328;--accent:#f08a45;--danger:#f2b8b5;--danger-soft:#3a1f1d;--grid:rgba(230,242,236,.09);--shadow:0 10px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Segoe UI",sans-serif;line-height:1.55;padding-bottom:max(env(safe-area-inset-bottom,0px),0px)}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}
+@media(min-width:820px){:root{--chart-h:230px}.wrap{max-width:1080px;padding:36px 28px 56px}}
+.hero{background:linear-gradient(150deg,var(--brand),var(--brand-dark));color:#fff;border-radius:20px;padding:26px 22px 24px;box-shadow:var(--shadow)}
+.hero .month{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:3px 14px;font-size:.92rem;font-weight:700;letter-spacing:.04em}
+.hero h1{margin:12px 0 8px;font-size:clamp(1.9rem,7vw,2.9rem);line-height:1.15;letter-spacing:.02em}
+.hero p{margin:0;color:rgba(255,255,255,.92)}
+.hero .deadline{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:rgba(0,0,0,.22);border-radius:10px;padding:7px 14px;font-size:.95rem;font-weight:600}
+.hero .dot{width:8px;height:8px;border-radius:50%;background:#ffd166;flex:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:1.25rem;letter-spacing:.02em}.card .sub{margin:0 0 16px;color:var(--muted);font-size:.94rem}
+.blocked-note{margin:0 0 16px;padding:12px 16px;border-radius:12px;background:var(--danger-soft);color:var(--danger);font-weight:600}.blocked-note[hidden]{display:none}.blocked-note p{margin:0}.blocked-note p+p{margin-top:4px}
+.fields{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:720px){.fields{grid-template-columns:1fr 1fr;gap:20px}}
+label.field-label{display:block;font-weight:800;font-size:1.05rem;margin-bottom:2px}
+.field-hint{margin:0 0 8px;color:var(--muted);font-size:.88rem}
+.combo{display:flex;flex-direction:column;gap:8px}
+@media(min-width:1080px){.combo{flex-direction:row}.combo input{flex:1.2}.combo select{flex:1}}
+input[type=text],select{width:100%;min-height:54px;font-size:1.05rem;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);outline:none;font-family:inherit}
+input[type=text]:focus,select:focus{border-color:var(--brand)}
+input:disabled,select:disabled{opacity:.55}
+button{min-height:54px;border:none;border-radius:14px;font-size:1.1rem;font-weight:800;letter-spacing:.06em;cursor:pointer;padding:12px 34px;background:var(--accent);color:#fff;font-family:inherit}
+button:hover:not(:disabled){filter:brightness(1.07)}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.5;cursor:not-allowed}
+#submitBtn{width:100%;margin-top:20px}
+@media(min-width:720px){#submitBtn{display:block;width:auto;min-width:240px;margin:22px auto 0}}
+.status{display:none;margin-top:14px;border-radius:12px;padding:12px 16px;font-weight:600}.status.show{display:block}
+.status.ok,.status.info{background:var(--brand-soft);color:var(--brand-dark)}
+@media(prefers-color-scheme:dark){.status.ok,.status.info{color:#8fe3bd}}
+.status.err{background:var(--danger-soft);color:var(--danger)}
+.winners{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch}
+@media(min-width:720px){.winners{grid-template-columns:1fr 1fr 1fr;gap:16px}}
+.podium{border:1px solid var(--line);border-radius:16px;padding:16px 8px 14px;text-align:center;background:var(--card)}
+.podium.first{border:2px solid var(--gold);background:linear-gradient(180deg,rgba(201,146,14,.14),transparent 70%)}
+.podium.township{grid-column:1/-1;border:2px solid var(--brand);background:linear-gradient(180deg,var(--brand-soft),transparent 75%)}
+@media(min-width:720px){.podium.township{grid-column:auto}}
+.podium .rank{font-size:.88rem;font-weight:800;letter-spacing:.1em}.podium .rank.r1{color:var(--gold)}.podium .rank.r2{color:var(--silver)}.podium .rank.rt{color:var(--brand)}
+.podium .medal{font-size:1.8rem;line-height:1.3}.podium.first .medal,.podium.township .medal{font-size:2.2rem}
+.podium .name{font-weight:800;font-size:clamp(1.05rem,4.5vw,1.5rem);overflow-wrap:anywhere;line-height:1.3}
+.podium .votes{color:var(--muted);font-weight:700}.podium .swatch{width:14px;height:14px;border-radius:4px;margin:8px auto 0}
+.podium.empty .name{color:var(--muted);font-weight:600}
+.chart{display:flex;align-items:flex-end;gap:3px;padding-top:8px;border-bottom:2px solid var(--line);background-image:repeating-linear-gradient(to top,var(--grid) 0,var(--grid) 1px,transparent 1px,transparent 25%);background-size:100% var(--chart-h);background-position:bottom;background-repeat:no-repeat}
+@media(min-width:640px){.chart{gap:6px}}
+.col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.col .bar-label{text-align:center;line-height:1.25;margin-bottom:5px;max-width:100%}
+.col .bar-name{display:block;font-weight:800;font-size:clamp(.72rem,3.4vw,1rem);overflow-wrap:anywhere}
+.col .bar-votes{display:block;color:var(--muted);font-weight:700;font-size:clamp(.68rem,3vw,.88rem);white-space:nowrap}
+.chart.dense .bar-name{writing-mode:vertical-rl;font-size:.78rem;margin:0 auto;max-height:92px;overflow:hidden}
+.col .bar{width:100%;max-width:92px;height:calc(var(--p)*var(--chart-h));min-height:5px;border-radius:7px 7px 0 0;transition:height .6s ease}
+@media(prefers-reduced-motion:reduce){.col .bar,button{transition:none}}
+.chart-empty,.loading-note{text-align:center;color:var(--muted);padding:28px 12px}
+.retry-btn{min-height:44px;font-size:1rem;padding:8px 26px;background:var(--brand);margin-top:12px}
+.ranking{list-style:none;margin:18px 0 0;padding:0}
+.ranking li{display:flex;align-items:center;gap:12px;padding:11px 6px;border-top:1px solid var(--line)}
+.ranking .pos{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand-soft);color:var(--brand-dark);font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.92rem}
+@media(prefers-color-scheme:dark){.ranking .pos{color:#8fe3bd}}
+.ranking li.top .pos{background:var(--gold);color:#fff}
+.ranking .dot-swatch{flex:none;width:14px;height:14px;border-radius:4px}
+.ranking .r-name{font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+.ranking .r-bar-track{flex:1;height:8px;border-radius:99px;background:var(--brand-soft);overflow:hidden;min-width:30px}
+.ranking .r-bar{display:block;height:100%;border-radius:99px}
+.ranking .r-votes{flex:none;font-weight:800;white-space:nowrap}
+.total-note{margin:14px 0 0;color:var(--muted);font-size:.9rem;text-align:right}
+footer{margin-top:26px;text-align:center;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="hero">
+<span class="month" id="monthText">明年3、4月</span>
+<h1 id="pageTitle">鄰里優惠票選</h1>
+<p id="heroDesc">填下你所在的鄰里與鄉鎮，鄰里前兩名與鄉鎮第一名，將成為鄰里優惠的對象。</p>
+<div class="deadline"><span class="dot" aria-hidden="true"></span><span>截止時間：<span id="deadlineText">載入中…</span></span></div>
+</header>
 
-      /* ---------- Hero ---------- */
-      .hero {
-        background: linear-gradient(150deg, var(--brand) 0%, var(--brand-dark) 100%);
-        color: #fff;
-        border-radius: 20px;
-        padding: 26px 22px 24px;
-        box-shadow: var(--shadow);
-      }
-      .hero .month {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.35);
-        border-radius: 999px;
-        padding: 3px 14px;
-        font-size: 0.92rem;
-        font-weight: 700;
-        letter-spacing: 0.04em;
-      }
-      .hero h1 {
-        margin: 12px 0 8px;
-        font-size: clamp(1.9rem, 7vw, 2.9rem);
-        line-height: 1.15;
-        letter-spacing: 0.02em;
-      }
-      .hero p { margin: 0; color: rgba(255, 255, 255, 0.92); font-size: 1rem; }
-      .hero .deadline {
-        margin-top: 16px;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        background: rgba(0, 0, 0, 0.22);
-        border-radius: 10px;
-        padding: 7px 14px;
-        font-size: 0.95rem;
-        font-weight: 600;
-      }
-      .hero .deadline .dot {
-        width: 8px; height: 8px; border-radius: 50%;
-        background: #ffd166; flex: none;
-      }
+<section class="card" aria-labelledby="voteHeading">
+<h2 id="voteHeading">填寫你的鄰里與鄉鎮</h2>
+<p class="sub">掃描 QR Code 進來的朋友，在這裡填一次就好。兩個欄位都可以直接打字，也可以從清單選擇。</p>
+<div class="blocked-note" id="blockedNote" hidden></div>
+<form id="voteForm" novalidate>
+<div class="fields">
+<div class="field">
+<label class="field-label" for="neighborhoodInput">鄰里</label>
+<p class="field-hint">可打字輸入，或從右方／下方清單選擇</p>
+<div class="combo">
+<input id="neighborhoodInput" type="text" list="liDatalist" maxlength="20" placeholder="例如：鎮北里" autocomplete="off" enterkeyhint="next" />
+<datalist id="liDatalist"></datalist>
+<select id="liSelect" aria-label="從清單選擇鄰里"><option value="">選擇鄰里</option></select>
+</div>
+</div>
+<div class="field">
+<label class="field-label" for="townshipInput">鄉鎮</label>
+<p class="field-hint">可打字輸入，或從右方／下方清單選擇</p>
+<div class="combo">
+<input id="townshipInput" type="text" list="townshipDatalist" maxlength="20" placeholder="例如：虎尾鎮、莿桐鄉" autocomplete="off" enterkeyhint="send" />
+<datalist id="townshipDatalist"></datalist>
+<select id="townshipSelect" aria-label="從清單選擇鄉鎮"><option value="">選擇鄉鎮</option></select>
+</div>
+</div>
+</div>
+<button id="submitBtn" type="submit">送出</button>
+<div class="status" id="statusBox" role="status" aria-live="polite"></div>
+</form>
+</section>
 
-      /* ---------- Cards ---------- */
-      .card {
-        background: var(--card);
-        border: 1px solid var(--line);
-        border-radius: 20px;
-        padding: 22px;
-        margin-top: 18px;
-        box-shadow: var(--shadow);
-      }
-      .card h2 {
-        margin: 0 0 4px;
-        font-size: 1.25rem;
-        letter-spacing: 0.02em;
-      }
-      .card .sub { margin: 0 0 16px; color: var(--muted); font-size: 0.94rem; }
+<section class="card" aria-labelledby="winnersHeading">
+<h2 id="winnersHeading">目前領先</h2>
+<p class="sub">鄰里前兩名與鄉鎮第一名，優惠就看這三名。</p>
+<div class="winners" id="winnersBox"><div class="loading-note" style="grid-column:1/-1">載入目前票數中…</div></div>
+</section>
 
-      /* ---------- Vote form ---------- */
-      label.field-label {
-        display: block;
-        font-weight: 700;
-        margin-bottom: 8px;
-      }
-      .form-row { display: flex; flex-direction: column; gap: 12px; }
-      @media (min-width: 640px) {
-        .form-row { flex-direction: row; }
-        .form-row input { flex: 1; }
-      }
-      input[type="text"] {
-        width: 100%;
-        min-height: 54px;
-        font-size: 1.1rem;
-        padding: 12px 16px;
-        border: 2px solid var(--line);
-        border-radius: 14px;
-        background: var(--card);
-        color: var(--ink);
-        outline: none;
-      }
-      input[type="text"]:focus { border-color: var(--brand); }
-      input[type="text"]:disabled { opacity: 0.55; }
-      button {
-        min-height: 54px;
-        border: none;
-        border-radius: 14px;
-        font-size: 1.1rem;
-        font-weight: 800;
-        letter-spacing: 0.06em;
-        cursor: pointer;
-        padding: 12px 34px;
-        background: var(--accent);
-        color: #fff;
-        transition: filter 0.15s ease, transform 0.1s ease;
-      }
-      button:hover:not(:disabled) { filter: brightness(1.07); }
-      button:active:not(:disabled) { transform: scale(0.98); }
-      button:disabled { opacity: 0.5; cursor: not-allowed; }
-      .blocked-note { margin: 0 0 16px; padding: 12px 16px; border-radius: 12px; background: var(--danger-soft); color: var(--danger); font-weight: 600; } .blocked-note[hidden] { display: none; } .form-note { margin: 12px 0 0; color: var(--muted); font-size: 0.9rem; }
-      .status {
-        display: none;
-        margin-top: 14px;
-        border-radius: 12px;
-        padding: 12px 16px;
-        font-weight: 600;
-      }
-      .status.show { display: block; }
-      .status.ok { background: var(--brand-soft); color: var(--brand-dark); }
-      @media (prefers-color-scheme: dark) { .status.ok { color: #8fe3bd; } }
-      .status.err { background: var(--danger-soft); color: var(--danger); }
-      .status.info { background: var(--brand-soft); color: var(--ink); }
+<section class="card" aria-labelledby="liChartHeading">
+<h2 id="liChartHeading">里投票狀況</h2>
+<p class="sub">最高票在中間，往兩邊依序遞減。</p>
+<div id="liChartBox"><div class="loading-note">載入目前票數中…</div></div>
+<ol class="ranking" id="liRankingList"></ol>
+<p class="total-note" id="liTotalNote"></p>
+</section>
 
-      /* ---------- Top 3 ---------- */
-      .top3 {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-        align-items: end;
-      }
-      @media (min-width: 640px) { .top3 { gap: 16px; } }
-      .podium {
-        border: 1px solid var(--line);
-        border-radius: 16px;
-        padding: 16px 8px 14px;
-        text-align: center;
-        background: var(--card);
-      }
-      .podium.first {
-        border: 2px solid var(--gold);
-        padding-top: 22px;
-        padding-bottom: 20px;
-        background: linear-gradient(180deg, rgba(201, 146, 14, 0.12), transparent 70%);
-      }
-      .podium .rank {
-        font-size: 0.85rem;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-      }
-      .podium .rank.r1 { color: var(--gold); }
-      .podium .rank.r2 { color: var(--silver); }
-      .podium .rank.r3 { color: var(--bronze); }
-      .podium .medal { font-size: 1.7rem; line-height: 1.25; }
-      .podium.first .medal { font-size: 2.2rem; }
-      .podium .name {
-        font-weight: 800;
-        font-size: clamp(1rem, 4.5vw, 1.45rem);
-        overflow-wrap: anywhere;
-        line-height: 1.3;
-      }
-      .podium .votes { color: var(--muted); font-weight: 700; font-size: 0.95rem; }
-      .podium .swatch {
-        width: 14px; height: 14px; border-radius: 4px;
-        margin: 8px auto 0;
-      }
-      .podium.empty .name { color: var(--muted); font-weight: 600; }
+<section class="card" aria-labelledby="townshipChartHeading">
+<h2 id="townshipChartHeading">鄉鎮投票狀況</h2>
+<p class="sub">最高票在中間，往兩邊依序遞減。</p>
+<div id="townshipChartBox"><div class="loading-note">載入目前票數中…</div></div>
+<ol class="ranking" id="townshipRankingList"></ol>
+<p class="total-note" id="townshipTotalNote"></p>
+</section>
 
-      /* ---------- Histogram ---------- */
-      .chart {
-        display: flex;
-        align-items: flex-end;
-        gap: 3px;
-        padding-top: 8px;
-        border-bottom: 2px solid var(--line);
-        background-image: repeating-linear-gradient(
-          to top,
-          var(--grid-line) 0, var(--grid-line) 1px,
-          transparent 1px, transparent 25%
-        );
-        background-size: 100% var(--chart-h);
-        background-position: bottom;
-        background-repeat: no-repeat;
-      }
-      @media (min-width: 640px) { .chart { gap: 6px; } }
-      .col {
-        flex: 1 1 0;
-        min-width: 0;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: flex-end;
-      }
-      .col .bar-label {
-        text-align: center;
-        line-height: 1.25;
-        margin-bottom: 5px;
-        max-width: 100%;
-      }
-      .col .bar-name {
-        display: block;
-        font-weight: 800;
-        font-size: clamp(0.72rem, 3.4vw, 1rem);
-        overflow-wrap: anywhere;
-      }
-      .col .bar-votes {
-        display: block;
-        color: var(--muted);
-        font-weight: 700;
-        font-size: clamp(0.68rem, 3vw, 0.88rem);
-        white-space: nowrap;
-      }
-      .chart.dense .bar-name {
-        writing-mode: vertical-rl;
-        font-size: 0.78rem;
-        margin: 0 auto;
-        max-height: 92px;
-        overflow: hidden;
-      }
-      .col .bar {
-        width: 100%;
-        max-width: 92px;
-        height: calc(var(--p) * var(--chart-h));
-        min-height: 5px;
-        border-radius: 7px 7px 0 0;
-        transition: height 0.6s ease;
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .col .bar { transition: none; }
-        button { transition: none; }
-      }
-      .chart-empty, .loading-note {
-        text-align: center;
-        color: var(--muted);
-        padding: 28px 12px;
-        font-size: 1rem;
-      }
-      .retry-btn {
-        min-height: 44px;
-        font-size: 1rem;
-        padding: 8px 26px;
-        background: var(--brand);
-        margin-top: 12px;
-      }
-
-      /* ---------- Ranking list ---------- */
-      .ranking { list-style: none; margin: 18px 0 0; padding: 0; }
-      .ranking li {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 11px 6px;
-        border-top: 1px solid var(--line);
-      }
-      .ranking .pos {
-        flex: none;
-        width: 30px; height: 30px;
-        border-radius: 50%;
-        background: var(--brand-soft);
-        color: var(--brand-dark);
-        font-weight: 800;
-        display: flex; align-items: center; justify-content: center;
-        font-size: 0.92rem;
-      }
-      @media (prefers-color-scheme: dark) { .ranking .pos { color: #8fe3bd; } }
-      .ranking li.top .pos { background: var(--gold); color: #fff; }
-      .ranking .dot-swatch {
-        flex: none;
-        width: 14px; height: 14px; border-radius: 4px;
-      }
-      .ranking .r-name { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
-      .ranking .r-bar-track {
-        flex: 1;
-        height: 8px;
-        border-radius: 99px;
-        background: var(--brand-soft);
-        overflow: hidden;
-        min-width: 30px;
-      }
-      .ranking .r-bar { height: 100%; border-radius: 99px; }
-      .ranking .r-votes { flex: none; font-weight: 800; white-space: nowrap; }
-      .total-note { margin: 14px 0 0; color: var(--muted); font-size: 0.9rem; text-align: right; }
-
-      footer {
-        margin-top: 26px;
-        text-align: center;
-        color: var(--muted);
-        font-size: 0.9rem;
-      }
-    </style>
-  </head>
-  <body>
-    <main class="wrap">
-      <header class="hero">
-        <span class="month" id="monthText">明年3、4月</span>
-        <h1 id="pageTitle">鄰里優惠票選</h1>
-        <p id="heroDesc">填下你所在的鄰里，票數最高的前三名，將成為鄰里優惠的對象。</p>
-        <div class="deadline">
-          <span class="dot" aria-hidden="true"></span>
-          <span>截止時間：<span id="deadlineText">載入中…</span></span>
-        </div>
-      </header>
-
-      <section class="card" aria-labelledby="voteHeading">
-        <h2 id="voteHeading">填寫你的鄰里</h2>
-        <p class="sub">掃描 QR Code 進來的朋友，在這裡填一次就好。</p>
-        <p class="blocked-note" id="blockedNote" hidden></p><form id="voteForm" novalidate>
-          <label class="field-label" for="neighborhoodInput">你所在的鄰里</label>
-          <div class="form-row">
-            <input
-              id="neighborhoodInput"
-              type="text"
-              maxlength="20"
-              placeholder="例如：鎮北里、莿桐鄉、虎尾鎮"
-              autocomplete="off"
-              enterkeyhint="send"
-            />
-            <button id="submitBtn" type="submit">送出</button>
-          </div>
-          <div class="status" id="statusBox" role="status" aria-live="polite"></div>
-        </form>
-      </section>
-
-      <section class="card" aria-labelledby="top3Heading">
-        <h2 id="top3Heading">目前前三名</h2>
-        <p class="sub">票數領先的鄰里，優惠就看這三名。</p>
-        <div class="top3" id="top3Box">
-          <div class="loading-note" style="grid-column: 1 / -1;">載入目前票數中…</div>
-        </div>
-      </section>
-
-      <section class="card" aria-labelledby="chartHeading">
-        <h2 id="chartHeading">目前投票狀況</h2>
-        <p class="sub">最高票在中間，往兩邊依序遞減。</p>
-        <div id="chartBox">
-          <div class="loading-note">載入目前票數中…</div>
-        </div>
-        <ol class="ranking" id="rankingList"></ol>
-        <p class="total-note" id="totalNote"></p>
-      </section>
-
-      <footer>謝謝每一位參與的學員，結果以截止時的票數為準。</footer>
-    </main>
-
-    <script>
-      (function () {
-        "use strict";
-
-        var API_URL =
-          "https://script.google.com/macros/s/AKfycbw-9OTnIoP1OmtuC3PRtK9aSA3__7L9HFNgPl73j6I6LuORpn8WXYr_RL3xlDt3zHI2/exec";
-
-        var els = {
-          title: document.getElementById("pageTitle"),
-          month: document.getElementById("monthText"),
-          heroDesc: document.getElementById("heroDesc"),
-          deadline: document.getElementById("deadlineText"),
-          form: document.getElementById("voteForm"),
-          input: document.getElementById("neighborhoodInput"),
-          submit: document.getElementById("submitBtn"),
-          status: document.getElementById("statusBox"), blocked: document.getElementById("blockedNote"),
-          top3: document.getElementById("top3Box"),
-          chart: document.getElementById("chartBox"),
-          ranking: document.getElementById("rankingList"),
-          total: document.getElementById("totalNote")
-        };
-
-        var state = {
-          settings: null,
-          ranking: [], blocked: [],
-          submitting: false
-        };
-
-        /* ---------- device token / voted flag ---------- */
-        function storageGet(key) {
-          try { return window.localStorage.getItem(key); } catch (e) { return null; }
-        }
-        function storageSet(key, value) {
-          try { window.localStorage.setItem(key, value); } catch (e) { /* ignore */ }
-        }
-        function getDeviceToken() {
-          var token = storageGet("neighborhoodVoteToken");
-          if (!token) {
-            if (window.crypto && typeof window.crypto.randomUUID === "function") {
-              token = window.crypto.randomUUID();
-            } else {
-              token =
-                "t-" + Date.now().toString(36) + "-" +
-                Math.random().toString(36).slice(2, 12) +
-                Math.random().toString(36).slice(2, 12);
-            }
-            storageSet("neighborhoodVoteToken", token);
-          }
-          return token;
-        }
-        function hasVoted() {
-          return storageGet("neighborhoodVoted") === "1";
-        }
-
-        /* ---------- IP (best effort, never blocks the page) ---------- */
-        var ipPromise = fetch("https://api.ipify.org?format=json")
-          .then(function (r) { return r.json(); })
-          .then(function (d) { return (d && d.ip) || ""; })
-          .catch(function () { return ""; });
-
-        function ipWithTimeout(ms) {
-          return Promise.race([
-            ipPromise,
-            new Promise(function (resolve) {
-              setTimeout(function () { resolve(""); }, ms);
-            })
-          ]);
-        }
-
-        /* ---------- consistent color per neighborhood ---------- */
-        function colorFor(name) {
-          var hash = 0;
-          for (var i = 0; i < name.length; i++) {
-            hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
-          }
-          var hue = Math.round((hash * 137.508) % 360);
-          return "hsl(" + hue + ", 62%, 46%)";
-        }
-
-        function esc(s) {
-          return String(s == null ? "" : s)
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;")
-            .replace(/'/g, "&#39;");
-        }
-
-        function showStatus(kind, message) {
-          els.status.className = "status show " + kind;
-          els.status.textContent = message;
-        }
-        function hideStatus() {
-          els.status.className = "status";
-          els.status.textContent = "";
-        }
-
-        function lockForm(message, kind) {
-          els.input.disabled = true;
-          els.submit.disabled = true;
-          if (message) showStatus(kind || "info", message);
-        }
-
-        /* ---------- rendering ---------- */
-        function normalizeRanking(list) {
-          if (!Array.isArray(list)) return [];
-          return list
-            .filter(function (item) {
-              return item && typeof item.name === "string" && item.name.trim() !== "";
-            })
-            .map(function (item) {
-              return { name: item.name.trim(), count: Number(item.count) || 0 };
-            })
-            .sort(function (a, b) { return b.count - a.count; });
-        }
-
-        function renderSettings(settings) {
-          if (!settings) return;
-          state.settings = settings;
-          if (settings.title) {
-            els.title.textContent = settings.title;
-            document.title = settings.title;
-          }
-          if (settings.monthText) {
-            els.month.textContent = settings.monthText;
-            els.heroDesc.textContent =
-              "填下你所在的鄰里，票數最高的前三名，將成為" +
-              settings.monthText + "鄰里優惠的對象。";
-          }
-          var deadline = settings.deadlineText || settings.deadline || "";
-          els.deadline.textContent = deadline || "—";
-          if (settings.isClosed) {
-            lockForm("投票已截止，謝謝大家的參與！以下是最後的票數排名。", "info");
-          }
-        }
-
-        var MEDALS = ["🥇", "🥈", "🥉"];
-        var RANK_LABELS = ["第一名", "第二名", "第三名"];
-
-        function renderTop3(ranking) {
-          var top = ranking.slice(0, 3);
-          // Podium order on screen: 2nd, 1st, 3rd (winner in the middle).
-          var order = [1, 0, 2];
-          var html = "";
-          order.forEach(function (idx) {
-            var item = top[idx];
-            var cls = "podium" + (idx === 0 ? " first" : "") + (item ? "" : " empty");
-            html += '<div class="' + cls + '">';
-            html += '<div class="rank r' + (idx + 1) + '">' + RANK_LABELS[idx] + "</div>";
-            html += '<div class="medal" aria-hidden="true">' + MEDALS[idx] + "</div>";
-            if (item) {
-              html += '<div class="name">' + esc(item.name) + "</div>";
-              html += '<div class="votes">' + item.count + " 票</div>";
-              html += '<div class="swatch" style="background:' + colorFor(item.name) + '"></div>';
-            } else {
-              html += '<div class="name">從缺</div>';
-              html += '<div class="votes">尚無票數</div>';
-            }
-            html += "</div>";
-          });
-          els.top3.innerHTML = html;
-        }
-
-        // Highest in the center, descending outward on both sides.
-        function centerOutward(sortedDesc) {
-          if (sortedDesc.length <= 1) return sortedDesc.slice();
-          var left = [];
-          var right = [];
-          for (var i = 1; i < sortedDesc.length; i++) {
-            if (i % 2 === 1) left.unshift(sortedDesc[i]);
-            else right.push(sortedDesc[i]);
-          }
-          return left.concat([sortedDesc[0]], right);
-        }
-
-        function renderChart(ranking) {
-          if (!ranking.length) {
-            els.chart.innerHTML =
-              '<div class="chart-empty">目前尚無投票，快來填下第一票！</div>';
-            return;
-          }
-          var max = ranking[0].count || 1;
-          var arranged = centerOutward(ranking);
-          var dense = arranged.length > 10 ? " dense" : "";
-          var html = '<div class="chart' + dense + '" role="img" aria-label="各鄰里票數長條圖，最高票為' +
-            esc(ranking[0].name) + " " + ranking[0].count + ' 票">';
-          arranged.forEach(function (item) {
-            var p = Math.max(item.count / max, 0.02);
-            html += '<div class="col" title="' + esc(item.name) + "：" + item.count + ' 票">';
-            html += '<div class="bar-label"><span class="bar-name">' + esc(item.name) +
-              '</span><span class="bar-votes">' + item.count + " 票</span></div>";
-            html += '<div class="bar" style="--p:' + p.toFixed(3) +
-              ";background:" + colorFor(item.name) + '"></div>';
-            html += "</div>";
-          });
-          html += "</div>";
-          els.chart.innerHTML = html;
-        }
-
-        function renderRankingList(ranking) {
-          if (!ranking.length) {
-            els.ranking.innerHTML = "";
-            els.total.textContent = "";
-            return;
-          }
-          var max = ranking[0].count || 1;
-          var total = 0;
-          var html = "";
-          ranking.forEach(function (item, i) {
-            total += item.count;
-            var pct = Math.max((item.count / max) * 100, 2);
-            html += '<li class="' + (i < 3 ? "top" : "") + '">';
-            html += '<span class="pos">' + (i + 1) + "</span>";
-            html += '<span class="dot-swatch" style="background:' + colorFor(item.name) + '"></span>';
-            html += '<span class="r-name">' + esc(item.name) + "</span>";
-            html += '<span class="r-bar-track"><span class="r-bar" style="display:block;width:' +
-              pct.toFixed(1) + "%;background:" + colorFor(item.name) + '"></span></span>';
-            html += '<span class="r-votes">' + item.count + " 票</span>";
-            html += "</li>";
-          });
-          els.ranking.innerHTML = html;
-          els.total.textContent = "共 " + ranking.length + " 個鄰里、" + total + " 票";
-        }
-
-        function renderBlocked(list) { var names = []; (Array.isArray(list) ? list : []).forEach(function (item) { var name = ""; if (typeof item === "string") { name = item; } else if (item && typeof item === "object") { name = item.name || item.neighborhood || item.label || item.title || item.value || ""; } name = String(name).trim(); if (name && names.indexOf(name) === -1) { names.push(name); } }); if (!names.length) { els.blocked.hidden = true; els.blocked.textContent = ""; return; } els.blocked.textContent = "本期不能填寫（前三期已入選前三名）：" + names.join("、"); els.blocked.hidden = false; } function renderAll(data) {
-          if (data && data.settings) renderSettings(data.settings);
-          var ranking = normalizeRanking(data && data.ranking);
-          state.ranking = ranking;
-          renderTop3(ranking);
-          renderChart(ranking);
-          renderRankingList(ranking); var blockedList = data && Array.isArray(data.blocked) ? data.blocked : (data && data.settings && Array.isArray(data.settings.blocked) ? data.settings.blocked : null); if (blockedList) { state.blocked = blockedList; } renderBlocked(state.blocked);
-        }
-
-        function renderLoadError() {
-          var msg =
-            '<div class="chart-empty">票數載入失敗，請檢查網路後再試一次。<br>' +
-            '<button type="button" class="retry-btn" id="retryBtn">重新載入</button></div>';
-          els.chart.innerHTML = msg;
-          els.top3.innerHTML =
-            '<div class="loading-note" style="grid-column: 1 / -1;">票數載入失敗</div>';
-          var retry = document.getElementById("retryBtn");
-          if (retry) retry.addEventListener("click", loadData);
-        }
-
-        /* ---------- data ---------- */
-        function loadData() {
-          els.chart.innerHTML = '<div class="loading-note">載入目前票數中…</div>';
-          return fetch(API_URL + "?api=1")
-            .then(function (r) {
-              if (!r.ok) throw new Error("HTTP " + r.status);
-              return r.json();
-            })
-            .then(function (data) {
-              renderAll(data);
-              applyVotedState();
-            })
-            .catch(function () {
-              renderLoadError();
-            });
-        }
-
-        function applyVotedState() {
-          if (state.settings && state.settings.isClosed) return; // already locked
-          if (hasVoted()) {
-            lockForm("你已經填寫過了，謝謝參與！每支手機限填一次。", "ok");
-          }
-        }
-
-        /* ---------- submit ---------- */
-        els.form.addEventListener("submit", function (event) {
-          event.preventDefault();
-          if (state.submitting) return;
-
-          var neighborhood = els.input.value.trim();
-          if (!neighborhood) {
-            showStatus("err", "請先填寫你所在的鄰里。");
-            els.input.focus();
-            return;
-          }
-          if (hasVoted()) {
-            lockForm("你已經填寫過了，謝謝參與！每支手機限填一次。", "ok");
-            return;
-          }
-
-          state.submitting = true;
-          els.submit.disabled = true;
-          els.submit.textContent = "送出中…";
-          hideStatus();
-
-          ipWithTimeout(2500)
-            .then(function (ip) {
-              return fetch(API_URL, {
-                method: "POST",
-                headers: { "Content-Type": "text/plain;charset=utf-8" },
-                body: JSON.stringify({
-                  neighborhood: neighborhood,
-                  deviceToken: getDeviceToken(),
-                  userAgent: navigator.userAgent,
-                  ip: ip || ""
-                })
-              });
-            })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-              state.submitting = false;
-              els.submit.textContent = "送出";
-              if (data && data.ok) {
-                storageSet("neighborhoodVoted", "1");
-                if (Array.isArray(data.ranking)) {
-                  renderAll({ settings: state.settings, ranking: data.ranking, blocked: data.blocked });
-                } else {
-                  loadData();
-                }
-                lockForm(data.message || "填寫成功，謝謝你的參與！", "ok");
-              } else {
-                var message = (data && data.message) || "送出失敗，請稍後再試一次。";
-                if (/重複|已經填|已填寫過|填寫過了/.test(message)) {
-                  storageSet("neighborhoodVoted", "1");
-                  lockForm(message, "info");
-                } else {
-                  els.submit.disabled = false;
-                  showStatus("err", message);
-                }
-                if (data && Array.isArray(data.ranking)) {
-                  renderAll({ settings: state.settings, ranking: data.ranking, blocked: data.blocked });
-                }
-              }
-            })
-            .catch(function () {
-              state.submitting = false;
-              els.submit.disabled = false;
-              els.submit.textContent = "送出";
-              showStatus("err", "送出失敗，請檢查網路後再試一次。");
-            });
-        });
-
-        /* ---------- init: shell first, then fetch ---------- */
-        getDeviceToken();
-        applyVotedState();
-        loadData();
-      })();
-    </script>
-  </body>
+<footer>謝謝每一位參與的學員，結果以截止時的票數為準。</footer>
+</main>
+<script>
+(function(){
+"use strict";
+var API_URL="https://script.google.com/macros/s/AKfycbw-9OTnIoP1OmtuC3PRtK9aSA3__7L9HFNgPl73j6I6LuORpn8WXYr_RL3xlDt3zHI2/exec";
+function $(id){return document.getElementById(id);}
+var els={title:$("pageTitle"),month:$("monthText"),heroDesc:$("heroDesc"),deadline:$("deadlineText"),form:$("voteForm"),input:$("neighborhoodInput"),townshipInput:$("townshipInput"),liSelect:$("liSelect"),townshipSelect:$("townshipSelect"),liDatalist:$("liDatalist"),townshipDatalist:$("townshipDatalist"),submit:$("submitBtn"),status:$("statusBox"),blocked:$("blockedNote"),winners:$("winnersBox"),liChart:$("liChartBox"),townshipChart:$("townshipChartBox"),liRanking:$("liRankingList"),townshipRanking:$("townshipRankingList"),liTotal:$("liTotalNote"),townshipTotal:$("townshipTotalNote")};
+var state={settings:null,liList:[],townshipList:[],liRanking:[],townshipRanking:[],blockedLi:[],blockedTownship:[],blocked:[],submitting:false,locked:false};
+function storageGet(k){try{return window.localStorage.getItem(k);}catch(e){return null;}}
+function storageSet(k,v){try{window.localStorage.setItem(k,v);}catch(e){}}
+function getDeviceToken(){var t=storageGet("neighborhoodVoteToken");if(!t){if(window.crypto&&typeof window.crypto.randomUUID==="function"){t=window.crypto.randomUUID();}else{t="t-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,12);}storageSet("neighborhoodVoteToken",t);}return t;}
+function hasVoted(){return storageGet("neighborhoodVoted")==="1";}
+var ipPromise=fetch("https://api.ipify.org?format=json").then(function(r){return r.json();}).then(function(d){return (d&&d.ip)||"";}).catch(function(){return "";});
+function ipWithTimeout(ms){return Promise.race([ipPromise,new Promise(function(resolve){setTimeout(function(){resolve("");},ms);})]);}
+var PALETTE=["#e8762d","#0e6b4a","#2563eb","#c2185b","#7b1fa2","#00838f","#c9920e","#5d4037","#3949ab","#2e7d32","#d32f2f","#00897b","#6a1b9a","#ef6c00","#1565c0","#ad1457","#558b2f","#4e342e","#0277bd","#9e9d24"];
+function colorMap(ranking){var map={};ranking.forEach(function(item,i){map[item.name]=PALETTE[i%PALETTE.length];});return map;}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function showStatus(kind,message){els.status.className="status show "+kind;els.status.textContent=message;}
+function hideStatus(){els.status.className="status";els.status.textContent="";}
+function lockForm(message,kind){state.locked=true;els.input.disabled=true;els.townshipInput.disabled=true;els.liSelect.disabled=true;els.townshipSelect.disabled=true;els.submit.disabled=true;if(message)showStatus(kind||"info",message);}
+function nameOf(item){if(typeof item==="string")return item.trim();if(item&&typeof item==="object"){return String(item.name||item.neighborhood||item.township||item.li||item.label||item.title||item.value||"").trim();}return "";}
+function normalizeList(list){var out=[];(Array.isArray(list)?list:[]).forEach(function(item){var n=nameOf(item);if(n&&out.indexOf(n)===-1)out.push(n);});return out;}
+function normalizeRanking(list){if(!Array.isArray(list))return[];var seen={},out=[];list.forEach(function(item){var n=nameOf(item);if(!n||seen[n])return;seen[n]=1;var c=0;if(item&&typeof item==="object")c=Number(item.count!=null?item.count:(item.votes!=null?item.votes:(item.voteCount!=null?item.voteCount:item.total)))||0;out.push({name:n,count:c});});return out.sort(function(a,b){return b.count-a.count;});}
+function pickArray(data,keys){if(!data)return null;for(var i=0;i<keys.length;i++){if(Array.isArray(data[keys[i]]))return data[keys[i]];}if(data.settings){for(var j=0;j<keys.length;j++){if(Array.isArray(data.settings[keys[j]]))return data.settings[keys[j]];}}return null;}
+function renderSettings(settings){if(!settings)return;state.settings=settings;if(settings.title){els.title.textContent=settings.title;document.title=settings.title;}if(settings.monthText){els.month.textContent=settings.monthText;els.heroDesc.textContent="填下你所在的鄰里與鄉鎮，鄰里前兩名與鄉鎮第一名，將成為"+settings.monthText+"鄰里優惠的對象。";}var deadline=settings.deadlineText||settings.deadline||"";els.deadline.textContent=deadline||"—";if(settings.isClosed){lockForm("投票已截止，謝謝大家的參與！以下是最後的票數排名。","info");}}
+function renderOptions(input,datalist,select,list,placeholder){var current=input.value;datalist.innerHTML=list.map(function(n){return '<option value="'+esc(n)+'"></option>';}).join("");var html='<option value="">'+esc(list.length?placeholder:"清單載入中，可直接打字")+'</option>';html+=list.map(function(n){return '<option value="'+esc(n)+'">'+esc(n)+"</option>";}).join("");select.innerHTML=html;select.value=list.indexOf(current)!==-1?current:"";if(!state.locked)select.disabled=!list.length;}
+function syncSelect(input,select,list){select.value=list.indexOf(input.value.trim())!==-1?input.value.trim():"";}
+function podiumHtml(label,rankClass,medal,item,color,extraClass){var cls="podium "+(extraClass||"")+(item?"":" empty");var html='<div class="'+cls+'"><div class="rank '+rankClass+'">'+esc(label)+'</div><div class="medal" aria-hidden="true">'+medal+"</div>";if(item){html+='<div class="name">'+esc(item.name)+'</div><div class="votes">'+item.count+' 票</div><div class="swatch" style="background:'+color+'"></div>';}else{html+='<div class="name">從缺</div><div class="votes">尚無票數</div>';}return html+"</div>";}
+function renderWinners(){var liColors=colorMap(state.liRanking),townColors=colorMap(state.townshipRanking);var html="";html+=podiumHtml("鄰里第一名","r1","🥇",state.liRanking[0],state.liRanking[0]?liColors[state.liRanking[0].name]:"","first");html+=podiumHtml("鄰里第二名","r2","🥈",state.liRanking[1],state.liRanking[1]?liColors[state.liRanking[1].name]:"","");html+=podiumHtml("鄉鎮第一名","rt","🏆",state.townshipRanking[0],state.townshipRanking[0]?townColors[state.townshipRanking[0].name]:"","township");els.winners.innerHTML=html;}
+function centerOutward(sorted){if(sorted.length<=1)return sorted.slice();var left=[],right=[];for(var i=1;i<sorted.length;i++){if(i%2===1)left.unshift(sorted[i]);else right.push(sorted[i]);}return left.concat([sorted[0]],right);}
+function renderChart(box,ranking,label){if(!ranking.length){box.innerHTML='<div class="chart-empty">目前尚無'+esc(label)+'票數，快來填下第一票！</div>';return;}var max=ranking[0].count||1,colors=colorMap(ranking),arranged=centerOutward(ranking);var html='<div class="chart'+(arranged.length>10?" dense":"")+'" role="img" aria-label="'+esc(label)+'票數長條圖，最高票為'+esc(ranking[0].name)+" "+ranking[0].count+' 票">';arranged.forEach(function(item){var p=Math.max(item.count/max,0.02);html+='<div class="col" title="'+esc(item.name)+"："+item.count+' 票"><div class="bar-label"><span class="bar-name">'+esc(item.name)+'</span><span class="bar-votes">'+item.count+' 票</span></div><div class="bar" style="--p:'+p.toFixed(3)+";background:"+colors[item.name]+'"></div></div>';});box.innerHTML=html+"</div>";}
+function renderRankingList(listEl,totalEl,ranking,unit,topN){if(!ranking.length){listEl.innerHTML="";totalEl.textContent="";return;}var max=ranking[0].count||1,total=0,colors=colorMap(ranking),html="";ranking.forEach(function(item,i){total+=item.count;var pct=Math.max((item.count/max)*100,2);html+='<li class="'+(i<topN?"top":"")+'"><span class="pos">'+(i+1)+'</span><span class="dot-swatch" style="background:'+colors[item.name]+'"></span><span class="r-name">'+esc(item.name)+'</span><span class="r-bar-track"><span class="r-bar" style="width:'+pct.toFixed(1)+"%;background:"+colors[item.name]+'"></span></span><span class="r-votes">'+item.count+" 票</span></li>";});listEl.innerHTML=html;totalEl.textContent="共 "+ranking.length+" 個"+unit+"、"+total+" 票";}
+function renderBlocked(){var lines=[];if(state.blockedLi.length)lines.push("鄰里本期不能填寫："+state.blockedLi.join("、"));if(state.blockedTownship.length)lines.push("鄉鎮本期不能填寫："+state.blockedTownship.join("、"));if(!lines.length&&state.blocked.length)lines.push("本期不能填寫："+state.blocked.join("、"));if(!lines.length){els.blocked.hidden=true;els.blocked.innerHTML="";return;}els.blocked.innerHTML=lines.map(function(l){return "<p>"+esc(l)+"</p>";}).join("");els.blocked.hidden=false;}
+function renderAll(data){if(!data)return;if(data.settings)renderSettings(data.settings);var liList=pickArray(data,["liList","neighborhoodList","neighborhoods","liOptions"]);if(liList)state.liList=normalizeList(liList);var townshipList=pickArray(data,["townshipList","townships","townList","townshipOptions"]);if(townshipList)state.townshipList=normalizeList(townshipList);var liRanking=pickArray(data,["liRanking","rankingLi","neighborhoodRanking","liRankings","ranking"]);if(liRanking)state.liRanking=normalizeRanking(liRanking);var townshipRanking=pickArray(data,["townshipRanking","rankingTownship","townRanking","townshipRankings"]);if(townshipRanking)state.townshipRanking=normalizeRanking(townshipRanking);var blockedLi=pickArray(data,["blockedLi","blockedNeighborhood","blockedNeighborhoods"]);if(blockedLi)state.blockedLi=normalizeList(blockedLi);var blockedTownship=pickArray(data,["blockedTownship","blockedTownships","blockedTown"]);if(blockedTownship)state.blockedTownship=normalizeList(blockedTownship);var blocked=pickArray(data,["blocked"]);if(blocked&&!blockedLi&&!blockedTownship)state.blocked=normalizeList(blocked);renderOptions(els.input,els.liDatalist,els.liSelect,state.liList,"選擇鄰里");renderOptions(els.townshipInput,els.townshipDatalist,els.townshipSelect,state.townshipList,"選擇鄉鎮");renderBlocked();renderWinners();renderChart(els.liChart,state.liRanking,"里");renderRankingList(els.liRanking,els.liTotal,state.liRanking,"里",2);renderChart(els.townshipChart,state.townshipRanking,"鄉鎮");renderRankingList(els.townshipRanking,els.townshipTotal,state.townshipRanking,"鄉鎮",1);}
+function renderLoadError(){var msg='<div class="chart-empty">票數載入失敗，請檢查網路後再試一次。<br><button type="button" class="retry-btn" id="retryBtn">重新載入</button></div>';els.liChart.innerHTML=msg;els.townshipChart.innerHTML='<div class="chart-empty">票數載入失敗</div>';els.winners.innerHTML='<div class="loading-note" style="grid-column:1/-1">票數載入失敗</div>';var retry=$("retryBtn");if(retry)retry.addEventListener("click",loadData);}
+function loadData(){return fetch(API_URL+"?api=1").then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();}).then(function(data){renderAll(data);applyVotedState();}).catch(function(){renderLoadError();});}
+function applyVotedState(){if(state.settings&&state.settings.isClosed)return;if(hasVoted())lockForm("你已經填寫過了，謝謝參與！每支手機限填一次。","ok");}
+els.liSelect.addEventListener("change",function(){if(els.liSelect.value)els.input.value=els.liSelect.value;});
+els.townshipSelect.addEventListener("change",function(){if(els.townshipSelect.value)els.townshipInput.value=els.townshipSelect.value;});
+els.input.addEventListener("input",function(){syncSelect(els.input,els.liSelect,state.liList);});
+els.townshipInput.addEventListener("input",function(){syncSelect(els.townshipInput,els.townshipSelect,state.townshipList);});
+els.form.addEventListener("submit",function(event){event.preventDefault();if(state.submitting||state.locked)return;var neighborhood=els.input.value.trim(),township=els.townshipInput.value.trim();if(!neighborhood){showStatus("err","請先填寫你所在的鄰里。");els.input.focus();return;}if(!township){showStatus("err","請先填寫你所在的鄉鎮。");els.townshipInput.focus();return;}if(state.blockedLi.indexOf(neighborhood)!==-1||state.blocked.indexOf(neighborhood)!==-1){showStatus("err","「"+neighborhood+"」本期不能填寫，請改填其他鄰里。");els.input.focus();return;}if(state.blockedTownship.indexOf(township)!==-1||state.blocked.indexOf(township)!==-1){showStatus("err","「"+township+"」本期不能填寫，請改填其他鄉鎮。");els.townshipInput.focus();return;}if(hasVoted()){lockForm("你已經填寫過了，謝謝參與！每支手機限填一次。","ok");return;}state.submitting=true;els.submit.disabled=true;els.submit.textContent="送出中…";hideStatus();ipWithTimeout(2500).then(function(ip){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({neighborhood:neighborhood,township:township,deviceToken:getDeviceToken(),userAgent:navigator.userAgent,ip:ip||""})});}).then(function(r){return r.json();}).then(function(data){state.submitting=false;els.submit.textContent="送出";if(data&&(data.liRanking||data.townshipRanking||data.ranking||data.liList||data.townshipList||data.blockedLi||data.blockedTownship||data.blocked))renderAll(data);if(data&&data.ok){storageSet("neighborhoodVoted","1");if(!(data.liRanking||data.townshipRanking||data.ranking))loadData();lockForm(data.message||"填寫成功，謝謝你的參與！","ok");}else{var message=(data&&data.message)||"送出失敗，請稍後再試一次。";if(/重複|已經填|已填寫過|填寫過了/.test(message)){storageSet("neighborhoodVoted","1");lockForm(message,"info");}else{els.submit.disabled=false;showStatus("err",message);}}}).catch(function(){state.submitting=false;els.submit.disabled=false;els.submit.textContent="送出";showStatus("err","送出失敗，請檢查網路後再試一次。");});});
+getDeviceToken();
+renderOptions(els.input,els.liDatalist,els.liSelect,[],"選擇鄰里");
+renderOptions(els.townshipInput,els.townshipDatalist,els.townshipSelect,[],"選擇鄉鎮");
+applyVotedState();
+loadData();
+})();
+</script>
+</body>
 </html>
